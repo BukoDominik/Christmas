@@ -1,0 +1,69 @@
+<div class="tree-fullscreen">
+  <img class="tree-img" src="/tree-demo/tree.png" alt="Tree" />
+
+  <!-- master UI toggle (always visible) -->
+  <button class="master-toggle" (click)="toggleUI()">{{ showUI() ? 'Hide UI' : 'Show UI' }}</button>
+
+  <ng-container *ngIf="showUI()">
+    <button class="increment-btn" (click)="increment()">Increment</button>
+    <button class="increment-btn" style="left:100px;" (click)="toggleTrapezoid()">{{ showTrapezoid() ? 'Hide trapezoid' : 'Show trapezoid' }}</button>
+
+    <div class="controls-panel">
+      <div class="control-row">
+        <label>Center X: <strong>{{ centerX() }}%</strong></label>
+        <input type="range" min="0" max="100" [value]="centerX()" (input)="centerX.set($any($event.target).valueAsNumber)" />
+      </div>
+      <div class="control-row">
+        <label>Top width: <strong>{{ topWidth() }}%</strong></label>
+        <input type="range" min="1" max="100" [value]="topWidth()" (input)="topWidth.set($any($event.target).valueAsNumber)" />
+      </div>
+      <div class="control-row">
+        <label>Base width: <strong>{{ baseWidth() }}%</strong></label>
+        <input type="range" min="1" max="100" [value]="baseWidth()" (input)="baseWidth.set($any($event.target).valueAsNumber)" />
+      </div>
+      <div class="control-row">
+        <label>Vertical offset (Y): <strong>{{ verticalOffset() }}%</strong></label>
+        <input type="range" min="-30" max="30" [value]="verticalOffset()" (input)="verticalOffset.set($any($event.target).valueAsNumber)" />
+      </div>
+      <div class="control-row">
+        <label>Base Y: <strong>{{ baseBottomY() }}%</strong></label>
+        <input type="range" min="40" max="100" [value]="baseBottomY()" (input)="baseBottomY.set($any($event.target).valueAsNumber)" />
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- spawn trapezoid overlay (percent-based polygon) -->
+  <svg *ngIf="showTrapezoid() && showUI()" class="spawn-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
+        <feMerge>
+          <feMergeNode in="coloredBlur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <polygon
+      [attr.points]="trapezoidPointsString()"
+      stroke="#ff0000"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      fill="none"
+      filter="url(#glow)"
+    />
+  </svg>
+
+  <ng-container *ngFor="let l of lights(); let i = index">
+    <img
+      class="light"
+      src="/tree-demo/light.png"
+      [style.left.px]="l.x"
+      [style.top.px]="l.y"
+      (load)="i===0 && onLightImageLoad($event)"
+      [style.width.px]="lightWidth !== null ? (lightWidth * lightScale) : null"
+      [style.height.px]="lightHeight !== null ? (lightHeight * lightScale) : null"
+      alt="light"
+    />
+  </ng-container>
+</div>
