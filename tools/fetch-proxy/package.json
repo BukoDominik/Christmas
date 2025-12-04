@@ -1,0 +1,15 @@
+{
+  "name": "fetch-proxy",
+  "version": "1.0.0",
+  "description": "Small proxy to fetch donators count from 4fund.com and expose /api/donators",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0-rc.12",
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.12",
+    "puppeteer": "^20.9.0"
+  }
+}

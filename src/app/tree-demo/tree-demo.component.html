@@ -5,35 +5,38 @@
   <button class="master-toggle" (click)="toggleUI()">{{ showUI() ? 'Hide UI' : 'Show UI' }}</button>
 
   <ng-container *ngIf="showUI()">
-    <button class="increment-btn" (click)="increment()">Increment</button>
-    <button class="increment-btn" style="left:100px;" (click)="toggleTrapezoid()">{{ showTrapezoid() ? 'Hide trapezoid' : 'Show trapezoid' }}</button>
+    <div class="action-row">
+      <button class="increment-btn" (click)="increment()">Increment</button>
+      <button class="increment-btn" (click)="clearLights()">Clear</button>
+      <button class="increment-btn" (click)="trapeze.toggleTrapezoid()">{{ trapeze.showTrapezoid() ? 'Hide trapezoid' : 'Show trapezoid' }}</button>
+    </div>
 
     <div class="controls-panel">
       <div class="control-row">
-        <label>Center X: <strong>{{ centerX() }}%</strong></label>
-        <input type="range" min="0" max="100" [value]="centerX()" (input)="centerX.set($any($event.target).valueAsNumber)" />
+        <label>Center X: <strong>{{ trapeze.centerX() }}%</strong></label>
+        <input type="range" min="0" max="100" [value]="trapeze.centerX()" (input)="trapeze.centerX.set($any($event.target).valueAsNumber)" />
       </div>
       <div class="control-row">
-        <label>Top width: <strong>{{ topWidth() }}%</strong></label>
-        <input type="range" min="1" max="100" [value]="topWidth()" (input)="topWidth.set($any($event.target).valueAsNumber)" />
+        <label>Top width: <strong>{{ trapeze.topWidth() }}%</strong></label>
+        <input type="range" min="1" max="100" [value]="trapeze.topWidth()" (input)="trapeze.topWidth.set($any($event.target).valueAsNumber)" />
       </div>
       <div class="control-row">
-        <label>Base width: <strong>{{ baseWidth() }}%</strong></label>
-        <input type="range" min="1" max="100" [value]="baseWidth()" (input)="baseWidth.set($any($event.target).valueAsNumber)" />
+        <label>Base width: <strong>{{ trapeze.baseWidth() }}%</strong></label>
+        <input type="range" min="1" max="100" [value]="trapeze.baseWidth()" (input)="trapeze.baseWidth.set($any($event.target).valueAsNumber)" />
       </div>
       <div class="control-row">
-        <label>Vertical offset (Y): <strong>{{ verticalOffset() }}%</strong></label>
-        <input type="range" min="-30" max="30" [value]="verticalOffset()" (input)="verticalOffset.set($any($event.target).valueAsNumber)" />
+        <label>Vertical offset (Y): <strong>{{ trapeze.verticalOffset() }}%</strong></label>
+        <input type="range" min="-30" max="30" [value]="trapeze.verticalOffset()" (input)="trapeze.verticalOffset.set($any($event.target).valueAsNumber)" />
       </div>
       <div class="control-row">
-        <label>Base Y: <strong>{{ baseBottomY() }}%</strong></label>
-        <input type="range" min="40" max="100" [value]="baseBottomY()" (input)="baseBottomY.set($any($event.target).valueAsNumber)" />
+        <label>Base Y: <strong>{{ trapeze.baseBottomY() }}%</strong></label>
+        <input type="range" min="40" max="100" [value]="trapeze.baseBottomY()" (input)="trapeze.baseBottomY.set($any($event.target).valueAsNumber)" />
       </div>
     </div>
   </ng-container>
 
   <!-- spawn trapezoid overlay (percent-based polygon) -->
-  <svg *ngIf="showTrapezoid() && showUI()" class="spawn-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <svg *ngIf="trapeze.showTrapezoid() && showUI()" class="spawn-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <filter id="glow">
         <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
@@ -44,7 +47,7 @@
       </filter>
     </defs>
     <polygon
-      [attr.points]="trapezoidPointsString()"
+      [attr.points]="trapeze.trapezoidPointsString()"
       stroke="#ff0000"
       stroke-width="2"
       stroke-linejoin="round"
@@ -54,6 +57,17 @@
     />
   </svg>
 
+  <!-- effects layer: render transient effects (pulses + sparks) -->
+  <ng-container *ngFor="let e of visual.effects(); let ei = index">
+    <div class="effect" [style.left.px]="e.x" [style.top.px]="e.y">
+      <div class="pulse"></div>
+      <ng-container *ngFor="let s of e.sparks">
+        <div class="spark" [attr.data-active]="s.active" [style.transform]="'translate(' + s.dx + 'px,' + s.dy + 'px)'"></div>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <!-- lights layer -->
   <ng-container *ngFor="let l of lights(); let i = index">
     <img
       class="light"

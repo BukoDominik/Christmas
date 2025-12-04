@@ -103,18 +103,24 @@
   border-radius: 8px;
 }
 
+.increment {
+  z-index: 10001;
+}
+
 .increment-btn {
-  position: fixed;
-  left: 120px;
-  top: 12px;
-  z-index: 50;
-  background: rgba(255,255,255,0.92);
+  /* keep buttons inline inside the action-row (no fixed positioning) */
+  position: relative; /* positioned within action-row */
+  left: 0; /* reset any coordinates */
+  top: 0;
+  z-index: 10006; /* a touch higher than action-row to ensure visibility */
+  background: rgba(255,255,255,0.98);
   color: #000;
   border: none;
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   border-radius: 6px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  display: inline-block;
 }
 
 .light {
@@ -158,19 +164,18 @@
   width: 100vw;
   height: 100vh;
   pointer-events: none; /* visual only */
-  z-index: 9999; /* put on top to ensure visibility */
+  z-index: 80; /* put on top to ensure visibility */
   display: block;
 }
 
 /* bright red trapezoid border, solid and thicker for maximum visibility */
 .spawn-overlay polygon {
-  stroke: #ff0000; /* pure red */
-  stroke-width: 4px;
+  /*stroke: #ff0000; !* pure red *!*/
+  stroke-width: 2px;
   stroke-dasharray: none; /* solid */
   stroke-linejoin: round;
   stroke-linecap: round;
   fill: none; /* no fill so background/tree is fully visible */
-  filter: drop-shadow(0 0 10px rgba(255,0,0,0.9)) drop-shadow(0 0 6px rgba(255,80,80,0.6));
 }
 
 :host, .tree-fullscreen {
@@ -207,4 +212,56 @@
   border-radius: 6px;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+}
+
+.action-row {
+  position: fixed;
+  left: 120px;
+  top: 12px;
+  z-index: 10005;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tree-edge-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 95; /* above trapezoid (80) and lights (60), below UI (90) */
+  pointer-events: none;
+}
+
+/* visual effect for newly spawned lights */
+.effect {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 85; /* above trapezoid (80) but below permanent lights (90+) */
+}
+
+.effect .pulse {
+  position: absolute;
+  left: -36px;
+  top: -36px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255,220,64,0.95) 0%, rgba(255,220,64,0.2) 30%, rgba(255,220,64,0.06) 60%, rgba(255,220,64,0) 100%);
+  transform: scale(0.6);
+  opacity: 0.0;
+  animation: pulseIn 4000ms ease-out forwards;
+}
+
+@keyframes pulseIn {
+  0% { transform: scale(0.6); opacity: 0.0; }
+  30% { transform: scale(1.05); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Hide sparks — user requested they look awful. Keep this change minimal and reversible. */
+.spark {
+  display: none !important;
 }
