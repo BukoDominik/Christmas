@@ -1,6 +1,12 @@
 # Node
+# Do NOT ignore top-level node_modules here (if you want to track it);
+# ignore only the fetch-proxy's node_modules directory:
 tools/fetch-proxy/node_modules/
 node_modules/
+
+# Angular cache / build artifacts
+.angular/
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -34,4 +40,3 @@ logs/
 
 # Misc
 coverage/
-

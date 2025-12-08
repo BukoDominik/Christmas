@@ -2,16 +2,18 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, interval, of } from 'rxjs';
 import { catchError, map, startWith, switchMap, timeout } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class FetchDonatorsService {
-  private readonly PROXY_URL = 'http://localhost:4000/api/donators/h3';
+  // derive proxy base from environment so Render can set it at deploy time
+  private readonly PROXY_URL = `${environment.apiBase}/api/donators/h3`;
   private readonly INTERVAL_MS = 15_000;
   private readonly TIMEOUT_MS = 12_000;
 
-  // default whipRound id and optional API key (replace API_KEY value with your key)
-  private readonly WHIP_ID = 'nhefvk';
-  private readonly API_KEY = '0bd03d0f68cae1d1b9dcd2bf960884aaSfD9Hib4ajKyWT2kdmuGRLJvstE3z8nXw5e1NZ76gVQYBCOxrA0lho'; // set your x-api-key here if needed
+  // use environment defaults; production build can set different values
+  private readonly WHIP_ID = environment.whipId || 'nhefvk';
+  private readonly API_KEY = environment.apiKey || ''; // set your x-api-key here if needed
 
   // cache last non-empty result so we can reuse it if subsequent fetches return []
   private lastH3: string[] = [];
@@ -76,7 +78,7 @@ export class FetchDonatorsService {
     const useKey = apiKey && apiKey.length ? apiKey : this.API_KEY;
     if (!useId) return of(null);
     // local proxy URL
-    const proxyUrl = `http://localhost:4000/api/whipRounds/${encodeURIComponent(useId)}${useKey ? `?apiKey=${encodeURIComponent(useKey)}` : ''}`;
+    const proxyUrl = `${environment.apiBase}/api/whipRounds/${encodeURIComponent(useId)}${useKey ? `?apiKey=${encodeURIComponent(useKey)}` : ''}`;
     return this.http.get<any>(proxyUrl).pipe(
       timeout(this.TIMEOUT_MS),
       catchError((err) => {

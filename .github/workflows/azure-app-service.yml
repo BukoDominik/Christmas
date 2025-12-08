@@ -1,0 +1,41 @@
+name: Deploy Proxy to Azure App Service
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tools/fetch-proxy/**'
+      - '.github/workflows/azure-app-service.yml'
+  workflow_dispatch:
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies (root)
+        run: npm ci --no-optional
+
+      - name: Install proxy dependencies
+        working-directory: tools/fetch-proxy
+        run: npm ci --no-optional || true
+
+      - name: Zip proxy app for deployment
+        run: |
+          cd tools/fetch-proxy
+          zip -r ../fetch-proxy.zip . -x node_modules/**\* -x .git/**\*
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ secrets.AZURE_APP_SERVICE_NAME }}
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE }}
+          package: 'tools/fetch-proxy.zip'
+
