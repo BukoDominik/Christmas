@@ -59,8 +59,6 @@ export class TreeDemoComponent implements OnInit{
       const parsedValue = parseInt(value[2]);
       // keep component's existing donatorsCount behavior
       this.donatorsCount = parsedValue + this.incrementCount + this.incrementButton;
-      this.incrementCount++;
-      this.incrementCount++;
       this.incrementButton === 0;
       console.log(this.donatorsCount);
       console.log(this.lights().length)

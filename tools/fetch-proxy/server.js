@@ -9,7 +9,7 @@ const fetch = require('node-fetch');
 const cheerio = require('cheerio');
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 4000;
-const TARGET_URL = process.env.TARGET_URL || 'https://4fund.com/g8mjkx';
+const TARGET_URL = process.env.TARGET_URL || 'https://4fund.com/nhefvk';
 const USER_AGENT = process.env.USER_AGENT || 'Mozilla/5.0 (compatible; fetch-proxy/1.0)';
 const FETCH_TIMEOUT_MS = process.env.FETCH_TIMEOUT_MS ? parseInt(process.env.FETCH_TIMEOUT_MS, 10) : 12_000;
 // Enable Puppeteer fallback by default; set USE_PUPPETEER=false to disable
